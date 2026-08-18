@@ -44,18 +44,3 @@ which prevents a subtle double-commit anomaly).
 4. Liveness degrades gracefully: elections converge even at 50% packet loss, only
    4x slower, because randomised timeouts eventually give one candidate a quiet
    window.
-
-## Questions this project can answer
-
-1. Why are election timeouts randomised?
-   If all followers timed out together, every election would split the vote
-   forever. Randomisation makes one node move first with high probability.
-
-2. Why can a leader only commit entries from its own term?
-   An old-term entry replicated to a majority can still be overwritten by a later
-   leader (Raft paper figure 8). Committing it indirectly - via a new own-term
-   entry on top - closes that window.
-
-3. Why does the nextIndex walk-back terminate?
-   Index 0 precedes everything; in the worst case the leader walks back to the
-   log start and replays everything, so divergence is always repaired.
